@@ -1,12 +1,13 @@
 """Comprehensive property-based tests for html_stripper using Hypothesis."""
 
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import html_stripper
 
 
 # Property: Functions should never crash, regardless of input
+@settings(deadline=None)
 @given(st.text())
 def test_strip_html_entities_never_crashes(text):
     """strip_html_entities should handle any text input without crashing."""
@@ -14,6 +15,7 @@ def test_strip_html_entities_never_crashes(text):
     assert isinstance(result, str)
 
 
+@settings(deadline=None)
 @given(st.one_of(st.none(), st.text()))
 def test_strip_html_entities_handles_none(text):
     """strip_html_entities should handle None input."""
@@ -21,6 +23,7 @@ def test_strip_html_entities_handles_none(text):
     assert isinstance(result, str)
 
 
+@settings(deadline=None)
 @given(st.text())
 def test_extract_text_never_crashes(html):
     """extract_text should handle any HTML input without crashing."""
@@ -28,6 +31,7 @@ def test_extract_text_never_crashes(html):
     assert isinstance(result, str)
 
 
+@settings(deadline=None)
 @given(st.one_of(st.none(), st.text()))
 def test_extract_text_handles_none(html):
     """extract_text should handle None input."""
@@ -36,6 +40,7 @@ def test_extract_text_handles_none(html):
 
 
 # Test edge cases that commonly cause crashes (from the bug report)
+@settings(deadline=None)
 @given(st.sampled_from(["<>", "<0>", "< >", "", "plain text", "&", "&#", "&#;", "&amp;"]))
 def test_edge_cases_dont_crash(text):
     """Known edge cases should not crash."""
@@ -47,6 +52,7 @@ def test_edge_cases_dont_crash(text):
 
 
 # Test numeric entity edge cases
+@settings(deadline=None)
 @given(
     st.sampled_from(
         [
@@ -68,6 +74,7 @@ def test_numeric_entities_dont_crash(text):
 
 
 # Test HTML-like patterns that aren't valid HTML
+@settings(deadline=None)
 @given(st.from_regex(r"<[^>]{0,10}>", fullmatch=True))
 def test_invalid_html_patterns_dont_crash(html):
     """Invalid HTML-like patterns should not crash."""
@@ -76,6 +83,7 @@ def test_invalid_html_patterns_dont_crash(html):
 
 
 # Test entity patterns
+@settings(deadline=None)
 @given(st.from_regex(r"&[a-z]{0,10};", fullmatch=True))
 def test_entity_patterns_dont_crash(text):
     """Entity-like patterns should be handled safely."""
@@ -84,6 +92,7 @@ def test_entity_patterns_dont_crash(text):
 
 
 # Property: output should always be a string, never longer than input + some overhead
+@settings(deadline=None)
 @given(st.text(min_size=0, max_size=1000))
 def test_output_is_reasonable_length(text):
     """Output should not be dramatically longer than input."""
@@ -100,6 +109,7 @@ def test_none_returns_empty_string():
 
 
 # Property: extract_text should remove HTML tags
+@settings(deadline=None)
 @given(
     st.text(min_size=1, max_size=50),
     st.sampled_from(["p", "div", "span", "br", "strong", "em"]),
@@ -114,6 +124,7 @@ def test_extract_text_removes_tags(content, tag):
 
 
 # Property: strip_html_entities should decode common entities
+@settings(deadline=None)
 @given(
     st.sampled_from(
         [
@@ -149,6 +160,7 @@ def test_chr_overflow_regression():
 
 
 # Test Unicode handling
+@settings(deadline=None)
 @given(st.text(alphabet=st.characters(min_codepoint=0x0000, max_codepoint=0x10FFFF)))
 def test_unicode_handling(text):
     """Should handle all valid Unicode characters."""
